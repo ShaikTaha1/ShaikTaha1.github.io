@@ -42,6 +42,11 @@ const SYSTEMS = [
   { name: "agent-trace-replay-harness", pillar: "ai", tag: "AI Evals", url: `${MONO_BASE}/agent-trace-replay-harness`, desc: "Golden-trace tool-call regression detector for AI agent updates." },
   { name: "citation-grounding-verifier", pillar: "ai", tag: "AI Safety", url: `${MONO_BASE}/citation-grounding-verifier`, desc: "Blocks hallucinated numeric claims absent from tool-returned evidence." },
   { name: "yaml-odcs-contract-parser", pillar: "gov", tag: "Contracts", url: `${MONO_BASE}/yaml-odcs-contract-parser`, desc: "Zero-dep ODCS YAML-subset schema parser for owners & columns." },
+  { name: "raft-leader-election", pillar: "dist", tag: "Consensus", url: `${MONO_BASE}/raft-leader-election`, desc: "Raft term & strict majority quorum election state machine." },
+  { name: "vector-clock-causality", pillar: "dist", tag: "Distributed", url: `${MONO_BASE}/vector-clock-causality`, desc: "Vector clock tick, merge & happens-before/concurrent detector." },
+  { name: "hyperloglog-cardinality", pillar: "dist", tag: "Probabilistic", url: `${MONO_BASE}/hyperloglog-cardinality`, desc: "Constant-memory HyperLogLog distinct-count estimator." },
+  { name: "count-min-sketch", pillar: "dist", tag: "Probabilistic", url: `${MONO_BASE}/count-min-sketch`, desc: "Sub-linear Count-Min Sketch heavy-hitter frequency estimator." },
+  { name: "outbox-idempotency-engine", pillar: "dist", tag: "Reliability", url: `${MONO_BASE}/outbox-idempotency-engine`, desc: "Transactional outbox publisher with TTL idempotency keys." },
 ];
 
 let currentFilter = "all";
@@ -195,3 +200,40 @@ function runCostRouter() {
 }
 document.getElementById("btn-cost-run").addEventListener("click", runCostRouter);
 runCostRouter();
+
+// Interactive Lab: 5. Bloom Filter Sizing Calculator
+function runBloom() {
+  const n = Math.max(10, Number(document.getElementById("bf-n").value) || 1000000);
+  const p = Math.min(0.5, Math.max(0.0001, Number(document.getElementById("bf-p").value) || 0.01));
+  const m = Math.ceil((-n * Math.log(p)) / (Math.LN2 * Math.LN2));
+  const k = Math.max(1, Math.round((m / n) * Math.LN2));
+  const kb = (m / 8 / 1024).toFixed(1);
+  document.getElementById("bf-output").textContent = JSON.stringify({ expected_items: n, target_fp_rate: p, optimal_bits_m: m, hash_functions_k: k, ram_kb: Number(kb) }, null, 2);
+}
+document.getElementById("btn-bf-run").addEventListener("click", runBloom);
+runBloom();
+
+// Interactive Lab: 6. SRE SLO Burn-Rate Simulator
+function runSlo() {
+  const sloPct = Math.min(99.999, Math.max(90, Number(document.getElementById("slo-target").value) || 99.9));
+  const good = Math.min(1000, Math.max(0, Number(document.getElementById("slo-good").value) || 985));
+  const allowedBad = 1 - sloPct / 100;
+  const badRate = (1000 - good) / 1000;
+  const burn = badRate / allowedBad;
+  const alert = burn >= 14.4 ? "CRITICAL_PAGE" : burn >= 6.0 ? "TICKET_WARN" : "OK";
+  document.getElementById("slo-output").textContent = JSON.stringify({ sli_pct: Number((good / 10).toFixed(2)), burn_rate_x: Number(burn.toFixed(2)), budget_remaining_pct: Number(Math.max(0, (1 - burn) * 100).toFixed(1)), alert }, null, 2);
+}
+document.getElementById("btn-slo-run").addEventListener("click", runSlo);
+runSlo();
+
+// Interactive Lab: 7. Hash Ring Rebalance Estimator
+function runHashRing() {
+  const n = Math.max(1, Number(document.getElementById("hr-n").value) || 3);
+  const add = Math.max(1, Number(document.getElementById("hr-add").value) || 1);
+  const total = n + add;
+  const consistentMoved = ((add / total) * 100).toFixed(1);
+  const moduloMoved = ((1 - 1 / total) * 100).toFixed(1);
+  document.getElementById("hr-output").textContent = JSON.stringify({ shards_before: n, shards_after: total, consistent_ring_moved_pct: Number(consistentMoved), naive_modulo_moved_pct: Number(moduloMoved) }, null, 2);
+}
+document.getElementById("btn-hr-run").addEventListener("click", runHashRing);
+runHashRing();

@@ -23,7 +23,8 @@
           <a href="#architecture">Architecture</a>
           <a href="#playground">Live Lab</a>
           <a href="#benchmarks">Benchmarks</a>
-          <a href="#systems">40 Systems</a>
+          <a href="#notes">Notes</a>
+          <a href="#systems">45 Systems</a>
           <a href="https://github.com/ShaikTaha1" target="_blank" rel="noreferrer">GitHub</a>
           <a href="https://www.linkedin.com/in/shaiktaha" target="_blank" rel="noreferrer">LinkedIn</a>
         </nav>
@@ -32,7 +33,7 @@
 
     <main id="top" class="container">
       <section class="hero" aria-label="Introduction">
-        <img src="./assets/hero-banner.svg?v=4" alt="Taha Shaik — Data Platform and AI Systems Engineer" width="1200" height="280" />
+        <img src="./assets/hero-banner.svg?v=5" alt="Taha Shaik — Data Platform and AI Systems Engineer" width="1200" height="280" />
         <div class="cta-row">
           <a class="btn btn-primary" href="#playground">Try Live Playground</a>
           <a class="btn btn-secondary" href="https://github.com/ShaikTaha1" target="_blank" rel="noreferrer">Explore GitHub</a>
@@ -84,6 +85,64 @@
             </div>
             <pre id="cost-output" class="lab-out" aria-live="polite"></pre>
           </article>
+
+          <article class="lab-card">
+            <h3>Bloom Filter Sizing Calculator</h3>
+            <div class="lab-row">
+              <label>Items<input id="bf-n" class="lab-input" type="number" value="1000000" min="100" /></label>
+              <label>FP Rate<input id="bf-p" class="lab-input" type="number" value="0.01" step="0.005" min="0.0001" max="0.5" /></label>
+            </div>
+            <div class="lab-actions">
+              <button type="button" class="btn-sm" id="btn-bf-run">Compute Optimal m &amp; k</button>
+            </div>
+            <pre id="bf-output" class="lab-out" aria-live="polite"></pre>
+          </article>
+
+          <article class="lab-card">
+            <h3>SRE SLO Burn-Rate Simulator</h3>
+            <div class="lab-row">
+              <label>SLO %<input id="slo-target" class="lab-input" type="number" value="99.9" step="0.05" min="90" max="99.999" /></label>
+              <label>Good / 1000<input id="slo-good" class="lab-input" type="number" value="985" min="0" max="1000" /></label>
+            </div>
+            <div class="lab-actions">
+              <button type="button" class="btn-sm" id="btn-slo-run">Evaluate 1h Window</button>
+            </div>
+            <pre id="slo-output" class="lab-out" aria-live="polite"></pre>
+          </article>
+
+          <article class="lab-card">
+            <h3>Hash Ring Rebalance Estimator</h3>
+            <div class="lab-row">
+              <label>Current Shards<input id="hr-n" class="lab-input" type="number" value="3" min="1" max="64" /></label>
+              <label>Add Shards<input id="hr-add" class="lab-input" type="number" value="1" min="1" max="16" /></label>
+            </div>
+            <div class="lab-actions">
+              <button type="button" class="btn-sm" id="btn-hr-run">Compare vs. Modulo</button>
+            </div>
+            <pre id="hr-output" class="lab-out" aria-live="polite"></pre>
+          </article>
+        </div>
+      </section>
+
+      <section id="notes" class="card-section">
+        <h2>Engineering Notes</h2>
+        <div class="notes-grid">
+          <article class="note-card">
+            <h3>Idempotency &amp; Conservation</h3>
+            <p>Every raw batch gets a SHA-256 ledger entry and asserts Bronze = Silver + Quarantine + Superseded so retries never double-count revenue.</p>
+          </article>
+          <article class="note-card">
+            <h3>Tombstones Beat Hard Deletes</h3>
+            <p>CDC streams keep soft tombstones with monotonic LSN guards so delayed pre-delete updates can never resurrect deleted keys.</p>
+          </article>
+          <article class="note-card">
+            <h3>Least-Privilege AI by Default</h3>
+            <p>Untrusted logs stay isolated from mutating tools; HMAC-SHA256 approval packets expire fast and verify approver integrity.</p>
+          </article>
+          <article class="note-card">
+            <h3>SQLite WAL Honesty</h3>
+            <p>Measured 10k batched inserts: DELETE 451k rows/s vs WAL 456k rows/s (~1% delta). WAL's real win is unblocked concurrent readers.</p>
+          </article>
         </div>
       </section>
 
@@ -117,12 +176,12 @@
 
       <section id="systems" class="card-section">
         <div class="systems-header">
-          <h2>40 CI-Verified Systems</h2>
+          <h2>45 CI-Verified Systems</h2>
           <div class="systems-controls">
-            <label for="sys-search" class="sr-only">Search 40 systems</label>
-            <input id="sys-search" type="search" placeholder="Search 40 systems (e.g., mcp, lsm, slo)…" class="search-input" />
+            <label for="sys-search" class="sr-only">Search 45 systems</label>
+            <input id="sys-search" type="search" placeholder="Search 45 systems (e.g., raft, mcp, hll)…" class="search-input" />
             <div class="filter-bar" role="group" aria-label="Filter systems by pillar">
-              <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (40)</button>
+              <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (45)</button>
               <button type="button" class="filter-btn" data-filter="data" aria-pressed="false">Data &amp; Streaming</button>
               <button type="button" class="filter-btn" data-filter="dist" aria-pressed="false">Distributed &amp; SRE</button>
               <button type="button" class="filter-btn" data-filter="gov" aria-pressed="false">Governance &amp; FinOps</button>
@@ -134,8 +193,8 @@
       </section>
 
       <section class="card-section">
-        <h2>Verification Matrix (40/40 Complete)</h2>
-        <img src="./assets/coverage-matrix.svg?v=4" alt="40-System Engineering Verification Matrix" width="1200" height="1294" loading="lazy" />
+        <h2>Verification Matrix (45/45 Complete)</h2>
+        <img src="./assets/coverage-matrix.svg?v=5" alt="45-System Engineering Verification Matrix" width="1200" height="1439" loading="lazy" />
       </section>
     </main>
 

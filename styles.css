@@ -100,3 +100,19 @@ nav a:hover { color: var(--text); text-decoration: none; }
 .sys-badge { margin-top: auto; padding-top: 0.35rem; font-size: 0.76rem; color: #cbd5e1; }
 
 .site-footer { border-top: 1px solid var(--border); padding: 2rem 0; color: var(--muted); font-size: 0.88rem; }
+.lab-input {
+  width: 100%; background: #09101e; color: var(--text);
+  border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem;
+}
+.lab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.notes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.9rem; margin-top: 1rem; }
+.note-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.note-card h3 { margin: 0 0 0.4rem; font-size: 0.98rem; color: var(--accent); }
+.note-card p { margin: 0; font-size: 0.86rem; color: var(--muted); }
+@media print {
+  .site-header, .lab-actions, .filter-bar, .search-input, .cta-row { display: none !important; }
+  body { background: #fff; color: #000; }
+  .sys-card, .metric-card, .note-card, .lab-card { break-inside: avoid; border-color: #cbd5e1; background: #fff; color: #000; }
+  a { color: #000; text-decoration: underline; }
+}
