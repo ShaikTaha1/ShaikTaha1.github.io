@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Case Studies — Taha Shaik | Data Platform &amp; AI Systems</title>
+    <meta name="description" content="Architecture deep-dives, real measured benchmarks, and engineering trade-offs for Taha Shaik's 6 pinned open-source repositories." />
+    <meta property="og:title" content="Architecture Case Studies — Taha Shaik" />
+    <meta property="og:description" content="6 pinned systems: Problem, architecture, real measured benchmarks, upstream cross-checks, and ADR/RFC trade-offs." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://shaiktaha1.github.io/case-studies.html" />
+    <meta property="og:image" content="https://shaiktaha1.github.io/assets/og-image.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <style>
+      .case-grid { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+      .case-card {
+        background: var(--surface, #0f172a);
+        border: 1px solid var(--border, #1e293b);
+        border-radius: 14px;
+        padding: 1.5rem;
+      }
+      .case-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.75rem; margin-bottom: 0.75rem; }
+      .case-header h2 { margin: 0; font-size: 1.35rem; }
+      .case-links { display: flex; gap: 0.75rem; flex-wrap: wrap; font-size: 0.9rem; }
+      .case-links a { color: #38bdf8; text-decoration: none; font-weight: 600; }
+      .case-links a:hover { text-decoration: underline; }
+      .case-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+      .case-box { background: rgba(15, 23, 42, 0.55); border: 1px solid #1e293b; border-radius: 10px; padding: 0.9rem 1rem; }
+      .case-box h3 { margin: 0 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: #94a3b8; }
+      .case-box p, .case-box li { font-size: 0.93rem; line-height: 1.5; color: #e2e8f0; margin: 0; }
+      .case-box ul { padding-left: 1.1rem; margin: 0; }
+      .metric-pill { display: inline-block; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; border-radius: 999px; padding: 0.15rem 0.65rem; font-size: 0.8rem; font-weight: 600; }
+      .bench-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.88rem; }
+      .bench-table th, .bench-table td { border-bottom: 1px solid #1e293b; padding: 0.45rem 0.6rem; text-align: left; }
+      .bench-table th { color: #94a3b8; font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./index.html">Taha Shaik</a>
+        <nav aria-label="Primary navigation">
+          <a href="./index.html">Home</a>
+          <a href="./index.html#playground">Live Lab</a>
+          <a href="./index.html#systems">45 Systems</a>
+          <a href="./case-studies.html" aria-current="page">Case Studies</a>
+          <a href="https://github.com/ShaikTaha1" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" style="padding-bottom: 3rem;">
+      <section class="card-section">
+        <h1>Pinned Repository Case Studies</h1>
+        <p>Architecture notes, real measured local benchmarks, upstream cross-checks, and explicit trade-offs for the 6 flagship repositories pinned on <a href="https://github.com/ShaikTaha1" target="_blank" rel="noreferrer">github.com/ShaikTaha1</a>.</p>
+      </section>
+
+      <div class="case-grid">
+        <article class="case-card" id="medallion">
+          <div class="case-header">
+            <h2>1. medallion-lakehouse-data-quality <span class="metric-pill">13,589 rows/s</span></h2>
+            <div class="case-links">
+              <a href="https://github.com/ShaikTaha1/medallion-lakehouse-data-quality" target="_blank" rel="noreferrer">Repo</a>
+              <a href="https://github.com/ShaikTaha1/medallion-lakehouse-data-quality/blob/main/docs/ADR-001-lakehouse-design.md" target="_blank" rel="noreferrer">ADR-001</a>
+            </div>
+          </div>
+          <div class="case-cols">
+            <div class="case-box"><h3>Problem</h3><p>Raw ingestion batches contain malformed types, duplicates, and dimension drift that silently corrupt downstream analytics without quarantine or audit lineage.</p></div>
+            <div class="case-box"><h3>Architecture</h3><p>Bronze &rarr; Silver (SCD Type 2) &rarr; Gold star schema with 6 DQ gates, dead-letter quarantine, Airflow DAG, OpenLineage event emitter, non-root Dockerfile, and Azure/AWS/GCP Terraform.</p></div>
+            <div class="case-box"><h3>Trade-offs</h3><p>Zero-dependency SQLite core keeps CI reproducible everywhere; analytical aggregations are slower than columnar engines. Optional DuckDB comparison makes the OLTP vs. OLAP split explicit.</p></div>
+          </div>
+          <table class="bench-table" aria-label="SQLite vs DuckDB measured comparison">
+            <thead><tr><th>Rows</th><th>SQLite ingest (WAL)</th><th>SQLite GROUP BY</th><th>DuckDB executemany</th><th>DuckDB GROUP BY</th></tr></thead>
+            <tbody>
+              <tr><td>1,000</td><td>2.32 ms</td><td>0.49 ms</td><td>281.44 ms</td><td>7.51 ms</td></tr>
+              <tr><td>10,000</td><td>11.85 ms</td><td>5.16 ms</td><td>2,125.47 ms</td><td>1.58 ms</td></tr>
+              <tr><td>25,000</td><td>29.86 ms</td><td>13.04 ms</td><td>7,969.45 ms</td><td>3.35 ms</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="case-card" id="cdc">
+          <div class="case-header">
+            <h2>2. cdc-event-stream-processor <span class="metric-pill">76,374 events/s</span></h2>
+            <div class="case-links">
+              <a href="https://github.com/ShaikTaha1/cdc-event-stream-processor" target="_blank" rel="noreferrer">Repo</a>
+              <a href="https://github.com/ShaikTaha1/cdc-event-stream-processor/blob/main/docs/ADR-001.md" target="_blank" rel="noreferrer">ADR-001</a>
+            </div>
+          </div>
+          <div class="case-cols">
+            <div class="case-box"><h3>Problem</h3><p>Out-of-order updates, delete tombstones, poison-pill events, and restarts cause silent state regressions in CDC consumers.</p></div>
+            <div class="case-box"><h3>Architecture</h3><p>LSN-monotonic upsert/tombstone state machine, dead-letter queue with raw payload retention, checkpointed offset replay, and full append-only entity history.</p></div>
+            <div class="case-box"><h3>Trade-offs</h3><p>Measured 10,000 events in 130.9 ms locally using SQLite single-writer semantics. Prioritizes deterministic correctness and replayability over multi-node Kafka partition throughput.</p></div>
+          </div>
+        </article>
+
+        <article class="case-card" id="lineage">
+          <div class="case-header">
+            <h2>3. sql-lineage-column-tracer <span class="metric-pill">100% sqlglot parity</span></h2>
+            <div class="case-links">
+              <a href="https://github.com/ShaikTaha1/sql-lineage-column-tracer" target="_blank" rel="noreferrer">Repo</a>
+              <a href="https://github.com/ShaikTaha1/sql-lineage-column-tracer/blob/main/docs/ADR-001-static-lineage-tradeoffs.md" target="_blank" rel="noreferrer">ADR-001</a>
+            </div>
+          </div>
+          <div class="case-cols">
+            <div class="case-box"><h3>Problem</h3><p>Warehouse schema changes break downstream BI tables when teams lack lightweight, CI-friendly column lineage and blast-radius inspection.</p></div>
+            <div class="case-box"><h3>Architecture</h3><p>CTE-aware static SQL parser resolving table aliases back to physical source tables, BFS upstream/downstream blast-radius traversal, JSON + Mermaid graph export.</p></div>
+            <div class="case-box"><h3>Verification &amp; Trade-offs</h3><p>Cross-checked against <code>sqlglot 30.41.0</code> AST parsing with 100% table-source parity on CTE joins (<code>raw.customers</code>, <code>raw.orders</code>) and aggregates (<code>silver.orders</code>). Trade-off: regex/CTE parser is zero-dep but not a full dialect grammar.</p></div>
+          </div>
+        </article>
+
+        <article class="case-card" id="agent">
+          <div class="case-header">
+            <h2>4. data-ops-ai-agent <span class="metric-pill">HITL + HMAC-SHA256</span></h2>
+            <div class="case-links">
+              <a href="https://github.com/ShaikTaha1/data-ops-ai-agent" target="_blank" rel="noreferrer">Repo</a>
+              <a href="https://github.com/ShaikTaha1/data-ops-ai-agent/blob/main/docs/RFC-001.md" target="_blank" rel="noreferrer">RFC-001</a>
+            </div>
+          </div>
+          <div class="case-cols">
+            <div class="case-box"><h3>Problem</h3><p>Autonomous Ops agents risk destructive writes, prompt injection via untrusted log lines, secret leakage, and unverified numeric hallucinations.</p></div>
+            <div class="case-box"><h3>Architecture</h3><p>Bounded tool-calling loop, HMAC-SHA256 signed human-in-the-loop approval packets, sandboxed AST math evaluator, Shannon entropy secret scanner, prompt-injection firewall, and cost router.</p></div>
+            <div class="case-box"><h3>Trade-offs</h3><p>Enforces fail-closed approvals and 14 adversarial unit tests (path traversal, log injection, secret leaks). Slightly higher latency per incident triage in exchange for auditable safety.</p></div>
+          </div>
+        </article>
+
+        <article class="case-card" id="finops">
+          <div class="case-header">
+            <h2>5. snowflake-cost-guard <span class="metric-pill">CI --max-usd Gate</span></h2>
+            <div class="case-links">
+              <a href="https://github.com/ShaikTaha1/snowflake-cost-guard" target="_blank" rel="noreferrer">Repo</a>
+              <a href="https://github.com/ShaikTaha1/snowflake-cost-guard/blob/main/docs/ADR-001.md" target="_blank" rel="noreferrer">ADR-001</a>
+            </div>
+          </div>
+          <div class="case-cols">
+            <div class="case-box"><h3>Problem</h3><p>Runaway warehouse credits, remote spilling, and full-table scans often surface only after the monthly Snowflake invoice arrives.</p></div>
+            <div class="case-box"><h3>Architecture</h3><p>Analyzes exported <code>QUERY_HISTORY</code> records for credit/USD burn, partition pruning waste, and spilling ratios; exits non-zero in CI when exceeding <code>--max-usd</code>.</p></div>
+            <div class="case-box"><h3>Trade-offs</h3><p>Offline CSV/JSON input enables deterministic testing with zero live warehouse credentials; real deployments feed scheduled account-usage exports into the CLI.</p></div>
+          </div>
+        </article>
+
+        <article class="case-card" id="rag">
+          <div class="case-header">
+            <h2>6. rag-eval-harness <span class="metric-pill">P@K · MRR · NDCG@K</span></h2>
+            <div class="case-links">
+              <a href="https://github.com/ShaikTaha1/rag-eval-harness" target="_blank" rel="noreferrer">Repo</a>
+              <a href="https://github.com/ShaikTaha1/rag-eval-harness/blob/main/docs/ADR-001.md" target="_blank" rel="noreferrer">ADR-001</a>
+            </div>
+          </div>
+          <div class="case-cols">
+            <div class="case-box"><h3>Problem</h3><p>RAG pipelines get shipped on intuition without regression metrics comparing retrieval strategies or verifying citation faithfulness.</p></div>
+            <div class="case-box"><h3>Architecture</h3><p>Side-by-side ablation runner comparing TF-overlap, BM25, and title-boosted BM25 across Precision@K, Recall@K, MRR, NDCG@K, and faithfulness checks.</p></div>
+            <div class="case-box"><h3>Trade-offs</h3><p>Lexical baselines run deterministically with zero API spend or GPU dependency, establishing a measurable floor before adding embedding/reranker stages.</p></div>
+          </div>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>
