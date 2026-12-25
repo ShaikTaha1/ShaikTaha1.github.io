@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taha Shaik — Data Platform &amp; AI Systems Engineer</title>
+    <meta name="description" content="20 CI-verified open-source systems spanning medallion lakehouses, CDC streaming, SQL lineage, FinOps, data contracts, MCP servers, and HITL AI agents." />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#systems">Skip to systems catalog</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top">Taha Shaik</a>
+        <nav aria-label="Primary navigation">
+          <a href="#architecture">Architecture</a>
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#systems">20 Systems</a>
+          <a href="https://github.com/ShaikTaha1" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://www.linkedin.com/in/shaiktaha" target="_blank" rel="noreferrer">LinkedIn</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="container">
+      <section class="hero" aria-label="Introduction">
+        <img src="./assets/hero-banner.svg" alt="Taha Shaik — Data Platform and AI Systems Engineer" width="1200" height="280" />
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/ShaikTaha1" target="_blank" rel="noreferrer">Explore GitHub</a>
+          <a class="btn btn-secondary" href="https://www.linkedin.com/in/shaiktaha" target="_blank" rel="noreferrer">Connect on LinkedIn</a>
+        </div>
+      </section>
+
+      <section id="architecture" class="card-section">
+        <h2>Reference Platform Architecture</h2>
+        <p class="muted">20 cohesive, zero-runtime-dependency Python &amp; SQL systems verified by GitHub Actions CI.</p>
+        <img src="./assets/platform-architecture.svg" alt="4-plane Reference Data Platform and AI Systems Architecture" width="1200" height="638" loading="lazy" />
+      </section>
+
+      <section id="benchmarks" class="card-section">
+        <h2>Measured Performance &amp; Safety Boundaries</h2>
+        <div class="visual-stack">
+          <img src="./assets/benchmark-throughput.svg" alt="Measured Medallion Lakehouse Pipeline Throughput and Latency" width="1200" height="340" loading="lazy" />
+          <img src="./assets/agent-safety-flow.svg" alt="DataOps AI Agent Defense-in-Depth and HITL Safety Boundary" width="1200" height="320" loading="lazy" />
+        </div>
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <strong>13,589 rows/s</strong>
+            <span>Lakehouse pipeline (25k rows, pure Python 3.12 + SQLite)</span>
+          </article>
+          <article class="metric-card">
+            <strong>76,374 events/s</strong>
+            <span>CDC stream materializer (10k events in 130.9 ms)</span>
+          </article>
+          <article class="metric-card">
+            <strong>6 / 6 Pinned</strong>
+            <span>v1.0.0 releases with ADRs/RFCs, SECURITY.md &amp; CI</span>
+          </article>
+        </div>
+      </section>
+
+      <section id="systems" class="card-section">
+        <div class="systems-header">
+          <h2>20 CI-Verified Systems</h2>
+          <div class="filter-bar" role="group" aria-label="Filter systems by pillar">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All (20)</button>
+            <button type="button" class="filter-btn" data-filter="data" aria-pressed="false">Data &amp; Streaming</button>
+            <button type="button" class="filter-btn" data-filter="gov" aria-pressed="false">Governance &amp; FinOps</button>
+            <button type="button" class="filter-btn" data-filter="ai" aria-pressed="false">AI, MCP &amp; ML</button>
+          </div>
+        </div>
+        <div id="systems-grid" class="systems-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="card-section">
+        <h2>Verification Matrix</h2>
+        <img src="./assets/coverage-matrix.svg" alt="20-System Engineering Verification Matrix" width="1200" height="714" loading="lazy" />
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p>Taha Shaik · Toronto, ON · M.S. Information Systems, Northeastern University · <a href="https://www.linkedin.com/in/shaiktaha">LinkedIn</a> · <a href="https://github.com/ShaikTaha1">GitHub</a></p>
+      </div>
+    </footer>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
